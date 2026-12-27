@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C2A-Kernel-Bench: Benchmarking Continuous Kernel Evolution for CUDA-to-Ascend Migration</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='9' height='9' fill='%2315140F'/%3E%3Crect x='13' y='2' width='9' height='9' fill='none' stroke='%2315140F' stroke-width='2'/%3E%3Crect x='2' y='13' width='9' height='9' fill='%23E2610F'/%3E%3Crect x='13' y='13' width='9' height='9' fill='%2315140F'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/design_system.css?v=4">
+  <link rel="stylesheet" href="./styles/app_additions.css?v=8">
+</head>
+<body>
+
+<!-- ===================================================================== -->
+<!-- TOPBAR                                                                 -->
+<!-- ===================================================================== -->
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="#top" aria-label="C2A-Kernel-Bench home">
+      <span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="brand__name">C2A<span>-</span>Kernel<span>-</span>Bench</span>
+    </a>
+    <nav class="nav" aria-label="Primary" id="primary-nav">
+      <a class="nav__item is-active" href="#leaderboard" data-nav="leaderboard"><span data-i18n="nav_lb">Leaderboard</span></a>
+      <a class="nav__item" href="#analysis" data-nav="analysis"><span data-i18n="nav_analysis">Analysis</span></a>
+      <a class="nav__item" href="#tasks" data-nav="tasks"><span data-i18n="nav_tasks">Tasks</span></a>
+      <a class="nav__item" href="#studio" data-nav="studio"><span data-i18n="nav_studio">Trajectory Studio</span></a>
+      <a class="nav__item" href="#methodology" data-nav="methodology"><span data-i18n="nav_method">Methodology</span></a>
+    </nav>
+    <div class="topbar__meta">
+      <div class="lang-seg" id="lang-toggle" role="group" aria-label="Language switcher">
+        <button data-lang="en" class="is-active">EN</button>
+        <button data-lang="zh">中文</button>
+      </div>
+      <a class="gh-btn" href="https://github.com/TinyTigerPan/C2A-Kernel-Bench" target="_blank" rel="noopener noreferrer" title="View C2A-Kernel-Bench on GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <button class="theme-btn" id="theme-toggle" title="Switch paper / night theme" aria-label="Toggle color theme">
+        <svg viewBox="0 0 16 16" id="theme-icon"><path d="M13.5 10.2A5.8 5.8 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ===================================================================== -->
+<!-- 01 · MASTHEAD                                                          -->
+<!-- ===================================================================== -->
+<section class="masthead">
+  <div class="wrap">
+    <div class="masthead__grid">
+      <div class="masthead__copy">
+        <h1 class="display" data-i18n-html="mh_title">C2A-Kernel-Bench: Benchmarking Continuous Kernel Evolution for <em>CUDA-to-Ascend</em> Migration</h1>
+        <p class="display-sub" data-i18n-html="mh_subtitle">Can frontier agents port CUDA to <em>Ascend</em> — and keep making it <span class="hl">faster</span>?</p>
+        <p class="lede" data-i18n="mh_lede">Evaluates 10 frontier agents on CUDA/Triton-to-Ascend C migration and fixed-budget continuous optimization across 115 production operators from 65 open-source repositories — executed on Huawei Ascend 910B3 (CANN 8.2) and calibrated against NVIDIA H100 SXM5 (1× &amp; 4× NVLink).</p>
+        <div class="masthead__cta">
+          <a class="btn btn--ink" href="#leaderboard"><span data-i18n="cta_lb">View leaderboard</span> <span class="arrow">→</span></a>
+          <a class="btn" href="#analysis"><span data-i18n="cta_analysis">Evolution &amp; hardware analysis</span> <span class="arrow">→</span></a>
+          <a class="btn" href="#studio"><span data-i18n="cta_studio">Replay trajectories</span> <span class="arrow">→</span></a>
+          <a class="btn btn--ghost" href="#tasks" data-i18n="cta_tasks">Browse 115 tasks</a>
+        </div>
+      </div>
+      <div class="chart-card masthead__frontier">
+        <svg class="chart" id="frontier-chart" viewBox="0 0 520 318" role="img" aria-label="Cost-performance Pareto frontier scatter plot"></svg>
+        <p class="chart-card__note" data-i18n="fig3_note">Y-axis: NormScore (0–100); X-axis: total API cost (log₁₀); bubble area scales with Pass@1; dashed line traces the Pareto frontier.</p>
+      </div>
+    </div>
+
+    <!-- architecture strip -->
+    <div class="arch mt-8" id="arch-strip" aria-label="Evaluation pipeline"></div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 02 · LEADERBOARD                                                       -->
+<!-- ===================================================================== -->
+<section class="section" id="leaderboard" style="padding-top: var(--sp-9)">
+  <div class="wrap">
+    <div class="section__head">
+      <div class="section__index"><b>02</b><span data-i18n="sec02_idx">Leaderboard</span></div>
+      <div>
+        <h2 class="section__title" data-i18n-html="sec02_title">Model rankings <em>&amp; cross-hardware parity</em></h2>
+        <p class="section__desc" data-i18n-html="sec02_desc">10 frontier models × 115 audited operators (1,150 runs) on Ascend 910B3, ranked by <b>NormScore</b> (<span class="mono">100 · mean(T_min / T_m)</span>, fail = 0).</p>
+      </div>
+      <div class="section__tools">
+        <select class="select" id="lb-level-filter" aria-label="Filter leaderboard by level"></select>
+        <select class="select" id="lb-domain-filter" aria-label="Filter leaderboard by domain"></select>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table class="table lb" id="lb-table">
+        <thead id="lb-thead"></thead>
+        <tbody id="lb-body"></tbody>
+      </table>
+    </div>
+    <div class="caption" id="lb-caption"></div>
+
+    <!-- Charts Row A & B -->
+    <div class="chart-row">
+      <div class="chart-card span-12">
+        <div class="chart-card__head">
+          <div class="chart-card__title"><span data-i18n="fig1_title">Performance by difficulty tier (L1 – L5)</span></div>
+          <div class="row" style="gap:var(--sp-4)">
+            <div class="seg" id="tier-metric-seg">
+              <button class="seg__btn is-active" data-m="norm" data-i18n="seg_norm">NormScore</button>
+              <button class="seg__btn" data-m="pass_sp" data-i18n="seg_pass_sp">Pass@1 &amp; Speedup</button>
+              <button class="seg__btn" data-m="pass45" data-i18n="seg_pass45">Pass@45m vs Final</button>
+            </div>
+          </div>
+        </div>
+        <div class="legend" id="legend-models" style="margin-bottom:var(--sp-4)"></div>
+        <div class="multiples" id="level-multiples"></div>
+        <p class="chart-card__note" id="tier-chart-note" data-i18n-html="fig1_note">Tier-level NormScore (0–100) and pass count. Switch to <b>Pass@1 &amp; Speedup</b> (log₁₀ vs Oracle) or <b>Pass@45m vs Final</b> (45-min equalized vs full budget).</p>
+      </div>
+
+      <div class="chart-card span-12">
+        <div class="chart-card__head">
+          <div class="chart-card__title"><span data-i18n="fig2_title">Results across five application domains</span></div>
+        </div>
+        <svg class="chart" id="domain-chart" viewBox="0 0 1320 318" role="img" aria-label="Domain performance dot plot"></svg>
+        <p class="chart-card__note" data-i18n="fig2_note">10-model span per domain across NormScore (0–100), Pass@1 (%), and passing geomean speedup (log₁₀; hollow rings = Ascend C Oracle).</p>
+      </div>
+    </div>
+
+    <!-- Fig 4: 115-Task Head-to-Head Matrix -->
+    <div class="chart-card mt-8" style="margin-top: var(--sp-10)">
+      <div class="chart-card__head">
+        <div class="chart-card__title"><span data-i18n="fig4_title">Complete 10-model matrix across all 115 tasks</span></div>
+        <div class="subhead__note" data-i18n-html="fig4_hint">Click any cell to open Task Inspector · <span class="kbd">Alt</span> + click to jump straight to Trajectory Studio</div>
+      </div>
+      <div class="matrix" id="matrix">
+        <div class="matrix__scroll" id="matrix-scroll"></div>
+        <div class="matrix__legend" id="matrix-legend"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 03 · CONTINUOUS EVOLUTION & HARDWARE ANALYSIS                          -->
+<!-- ===================================================================== -->
+<section class="section" id="analysis">
+  <div class="wrap">
+    <div class="section__head">
+      <div class="section__index"><b>03</b><span data-i18n="sec03_idx">Analysis</span></div>
+      <div>
+        <h2 class="section__title" data-i18n-html="sec03_title">Continuous evolution <em>&amp; Da Vinci hardware adoption</em></h2>
+        <p class="section__desc" data-i18n="sec03_desc">Tracks iterative optimization over 20–120 min budgets: climbing from first passing kernel to Da Vinci Cube/Vector pipelining, cross-core sync, and 4-card HCCS IPC fusion.</p>
+      </div>
+    </div>
+
+    <div class="chart-row" style="margin-top:0">
+      <!-- Fig 5: Anytime Evolution Curves -->
+      <div class="chart-card span-12">
+        <div class="chart-card__head">
+          <div class="chart-card__title"><span data-i18n="fig5_title">Anytime kernel evolution across normalized wall-clock budget (0% → 100%)</span></div>
+          <div class="seg" id="anytime-seg">
+            <button class="seg__btn is-active" data-v="verified" data-i18n="seg_verified">Verified anytime (fail = 1×)</button>
+            <button class="seg__btn" data-v="all" data-i18n="seg_all_dev">All dev_bench checkpoints</button>
+          </div>
+        </div>
+        <div class="evo-split">
+          <svg class="chart" id="anytime-chart" viewBox="0 0 780 390" role="img" aria-label="Anytime kernel evolution curves"></svg>
+          <div class="evo-table-wrap">
+            <table class="table evo-table" id="evo-table">
+              <thead id="evo-thead"></thead>
+              <tbody id="evo-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="chart-card__note" data-i18n="fig5_note">All-115 geomean speedup vs elapsed budget fraction (5% → 100%). Frontier models reach first pass at ~10–23% budget and gain 2.4×–4.1× thereafter.</p>
+      </div>
+
+      <!-- Fig 6: Da Vinci Primitive Adoption -->
+      <div class="chart-card span-6">
+        <div class="chart-card__head">
+          <div class="chart-card__title"><span data-i18n="fig6_title">Da Vinci microarchitectural primitive adoption</span></div>
+          <div class="subhead__note" data-i18n="fig6_sub">% of passing kernels using hardware primitives</div>
+        </div>
+        <svg class="chart" id="microarch-chart" viewBox="0 0 640 356" role="img" aria-label="Da Vinci primitive adoption chart"></svg>
+        <p class="chart-card__note" data-i18n-html="fig6_note">Static audit of verified kernels: <b>AIC Cube</b> (<code class="inline">Matmul</code>/<code class="inline">Mmad</code>), <b>Cube+Vector Sync</b> (<code class="inline">CrossCoreSetFlag</code>/<code class="inline">SyncAll</code>), and <b>L5 HCCS IPC</b> (over passing L5 tasks).</p>
+      </div>
+
+      <!-- Fig 7: Failure Anatomy -->
+      <div class="chart-card span-6">
+        <div class="chart-card__head">
+          <div class="chart-card__title"><span data-i18n="fig7_title">Failure anatomy &amp; dev-to-verified gap</span></div>
+          <div class="subhead__note" data-i18n="fig7_sub">Failures out of 115 tasks · P(fail | dev pass)</div>
+        </div>
+        <svg class="chart" id="failure-chart" viewBox="0 0 640 356" role="img" aria-label="Failure breakdown stacked bar chart"></svg>
+        <p class="chart-card__note" data-i18n-html="fig7_note">Separates post-dev regressions (passed <code class="inline">dev_bench.py</code>, failed held-out edge/runtime/AST) from tasks that never passed within budget.</p>
+      </div>
+
+      <!-- Interactive Pairwise Head-to-Head Comparator -->
+      <div class="chart-card span-12">
+        <div class="chart-card__head">
+          <div class="chart-card__title"><span class="eyebrow" data-i18n="h2h_eyebrow">Interactive</span><span data-i18n="h2h_title">Pairwise head-to-head comparator</span></div>
+          <div class="subhead__note" data-i18n="h2h_sub">Compare any two models on mutually passing operators · click any operator to replay</div>
+        </div>
+        <div class="h2h-card">
+          <div class="h2h-bar">
+            <select class="select" id="h2h-model-a" aria-label="Select Model A"></select>
+            <span class="h2h-bar__vs">vs</span>
+            <select class="select" id="h2h-model-b" aria-label="Select Model B"></select>
+            <button class="h2h-swap" id="h2h-swap" title="Swap models" data-i18n="h2h_swap">⇄ Swap</button>
+            <span class="faint mono" style="margin-left:auto;font-size:11.5px" data-i18n="h2h_margin">Win margin: &gt;2% latency advantage on verified Ascend 910B3 execution</span>
+          </div>
+          <div id="h2h-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 04 · TASKS EXPLORER                                                    -->
+<!-- ===================================================================== -->
+<section class="section" id="tasks">
+  <div class="wrap">
+    <div class="section__head">
+      <div class="section__index"><b>04</b><span data-i18n="sec04_idx">Tasks</span></div>
+      <div>
+        <h2 class="section__title" data-i18n-html="sec04_title">115 audited operators, <em>five tiers &amp; five domains</em></h2>
+        <p class="section__desc" data-i18n="sec04_desc">Each task pairs an upstream CUDA/Triton kernel and H100 SXM5 baseline with a verified Ascend C Oracle and strict Harbor verifier. Click any row for roofline latency, code diff, and specs.</p>
+      </div>
+      <div class="section__tools">
+        <button class="btn btn--sm" id="btn-export-csv" data-i18n="btn_export">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="filters" role="search">
+      <div class="filter-group" id="lvl-pills">
+        <span class="filter-group__label" data-i18n="flt_level">Level</span>
+        <button class="pill pill--mono is-active" data-lvl="ALL" data-i18n="flt_all">All</button>
+        <button class="pill pill--mono" data-lvl="L1">L1 <span class="num">10</span></button>
+        <button class="pill pill--mono" data-lvl="L2">L2 <span class="num">10</span></button>
+        <button class="pill pill--mono" data-lvl="L3">L3 <span class="num">25</span></button>
+        <button class="pill pill--mono" data-lvl="L4">L4 <span class="num">55</span></button>
+        <button class="pill pill--mono" data-lvl="L5">L5 <span class="num">15</span></button>
+      </div>
+      <span class="filter-sep"></span>
+      <div class="filter-group" id="dom-pills"></div>
+      <span class="filter-sep"></span>
+      <div class="filter-group">
+        <span class="filter-group__label" data-i18n="flt_world">World</span>
+        <div class="seg" id="world-seg">
+          <button class="seg__btn is-active" data-world="ALL" data-i18n="flt_any">Any</button>
+          <button class="seg__btn" data-world="1">1×</button>
+          <button class="seg__btn" data-world="4">4×</button>
+        </div>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+        <input id="task-search" type="search" placeholder="Search id, repo, or description…">
+        <span class="kbd">/</span>
+      </label>
+      <select class="select" id="task-status-filter" aria-label="Filter by status"></select>
+      <select class="select" id="task-sort" aria-label="Sort tasks"></select>
+      <span class="result-count" id="result-count">Showing 115 of 115</span>
+    </div>
+
+    <div class="grid" style="align-items:start">
+      <div class="span-12 tasks-scroll-wrap" style="max-height: 760px; overflow: auto; border-bottom: 1px solid var(--rule)">
+        <table class="table tasks-table" id="tasks-table">
+          <thead id="tasks-thead"></thead>
+          <tbody id="tasks-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 05 · TRAJECTORY REPLAY STUDIO                                          -->
+<!-- ===================================================================== -->
+<section class="section" id="studio">
+  <div class="wrap">
+    <div class="section__head">
+      <div class="section__index"><b>05</b><span data-i18n="sec05_idx">Trajectory</span></div>
+      <div>
+        <h2 class="section__title" data-i18n-html="sec05_title">Trajectory Studio — <em>watch the kernel evolve</em></h2>
+        <p class="section__desc" data-i18n-html="sec05_desc">Replay all 1,150 agent trajectories across 115 operators and 10 models with synchronized <code class="inline">opt_trace.jsonl</code> speedup/HAP curves, commands, edits, and verified kernels.</p>
+      </div>
+      <div class="section__tools">
+        <button class="btn btn--sm" id="btn-studio-open-task" data-i18n="btn_inspect_spec">Inspect task spec ↗</button>
+      </div>
+    </div>
+
+    <div class="studio">
+      <div class="studio__bar">
+        <div class="picker-wrap">
+          <button class="task-picker" id="studio-task-picker" aria-haspopup="listbox" aria-expanded="false">
+            <span class="lvl lvl--1" id="picker-lvl">L1</span>
+            <span class="task-picker__id" id="picker-id">l1-audio-log-mel-pcen</span>
+            <span class="faint" id="picker-repo" style="font-size:12px">NVIDIA/NeMo</span>
+            <span class="task-picker__caret">▾</span>
+          </button>
+          <div class="picker-pop" id="picker-pop" role="listbox">
+            <div class="picker-pop__head">
+              <label class="search">
+                <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+                <input id="picker-search" type="search" placeholder="Filter 115 tasks by ID, level, or description…">
+              </label>
+            </div>
+            <div class="picker-pop__list" id="picker-list"></div>
+          </div>
+        </div>
+
+        <div class="studio__meta">
+          <span><span data-i18n="studio_budget_lbl">Budget</span> <b class="num" id="studio-budget" style="color:var(--ink)">20:00</b></span>
+          <div class="playback" aria-label="Timeline playback">
+            <button id="pb-prev" title="Previous step (←)" aria-label="Previous step"><svg viewBox="0 0 12 12"><path d="M3 2h1.5v8H3zM10 2v8L5 6z"/></svg></button>
+            <button id="pb-play" title="Play / Pause" aria-label="Play"><svg viewBox="0 0 12 12"><path d="M3 1.5v9L10.5 6z"/></svg></button>
+            <button id="pb-next" title="Next step (→)" aria-label="Next step"><svg viewBox="0 0 12 12"><path d="M7.5 2H9v8H7.5zM2 2v8l5-4z"/></svg></button>
+            <span class="playback__speed" id="pb-counter">0/0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio__models-row">
+        <div class="overlay-toggles" id="overlay-toggles"></div>
+        <div class="row" style="margin-left:auto;gap:4px">
+          <button class="studio__preset" id="preset-top4" data-i18n="preset_top4">Top 4</button>
+          <button class="studio__preset" id="preset-all10" data-i18n="preset_all10">All 10</button>
+          <button class="studio__preset" id="preset-focus" data-i18n="preset_focus">Focus only</button>
+        </div>
+      </div>
+
+      <div class="curve">
+        <div class="curve__head">
+          <div class="curve__readout" id="curve-readout"></div>
+          <div class="legend" id="curve-legend"></div>
+        </div>
+        <div class="curve__svgwrap" id="curve-svgwrap">
+          <svg class="chart" id="curve-chart" viewBox="0 0 1320 472" role="img" aria-label="Synchronized speedup and HAP optimization curve"></svg>
+        </div>
+        <p class="chart-card__note" style="margin-top:var(--sp-2)" data-i18n-html="studio_curve_note">Left: <code class="inline">dev_bench.py</code> checkpoints on visible shapes. Right (<span class="mono">FINAL VERIFY</span>, ◆): held-out <code class="inline">verify.py</code> score across all shapes, edge cases, and AST anti-cheat.</p>
+      </div>
+
+      <div class="replay">
+        <div class="replay__pane">
+          <div class="replay__head">
+            <span class="eyebrow" id="tl-header-label">Timeline</span>
+            <div class="tl-filter" id="tl-filter">
+              <button class="pill is-active" data-f="all">All</button>
+              <button class="pill" data-f="best">Benchmarks</button>
+              <button class="pill" data-f="think">Reasoning</button>
+              <button class="pill" data-f="cmd">Commands</button>
+              <button class="pill" data-f="edit">Edits</button>
+            </div>
+          </div>
+          <div class="replay__scroll" id="tl-scroll">
+            <ol class="timeline" id="timeline"></ol>
+          </div>
+        </div>
+
+        <div class="replay__pane">
+          <div class="replay__head" style="padding-bottom:0; align-items:flex-end">
+            <div class="tabs" style="margin-top:0" data-tabs="art" id="art-tabs">
+              <button class="tab is-active" data-tab="art-step" data-i18n="tab_step">Step detail</button>
+              <button class="tab" data-tab="art-kernel" data-i18n="tab_kernel">Best kernel.cpp</button>
+              <button class="tab" data-tab="art-cuda" data-i18n="tab_cuda">CUDA / Triton ref</button>
+              <button class="tab" data-tab="art-shapes" data-i18n="tab_shapes">Per-shape telemetry</button>
+            </div>
+          </div>
+          <div class="replay__scroll">
+            <div class="tabpanel is-active inspector__body" id="art-step"></div>
+            <div class="tabpanel inspector__body" id="art-kernel"></div>
+            <div class="tabpanel inspector__body" id="art-cuda"></div>
+            <div class="tabpanel inspector__body" id="art-shapes"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================================================================== -->
+<!-- SLIDE-OVER TASK INSPECTOR DRAWER                                       -->
+<!-- ===================================================================== -->
+<div class="scrim" id="drawer-scrim"></div>
+<aside class="drawer" id="task-drawer" aria-label="Task inspector" aria-hidden="true">
+  <div class="drawer__head">
+    <div class="drawer__crumbs" id="drawer-crumbs"></div>
+    <h3 class="drawer__title" id="drawer-title">Loading task…</h3>
+    <div class="drawer__title-zh" id="drawer-title-sub"></div>
+    <div class="tabs" role="tablist" data-tabs="insp" id="drawer-tabs">
+      <button class="tab is-active" data-tab="insp-overview" data-i18n="dtab_overview">Overview</button>
+      <button class="tab" data-tab="insp-latency"><span data-i18n="dtab_latency">Latency &amp; Roofline</span> <span class="num" id="drawer-shapes-count"></span></button>
+      <button class="tab" data-tab="insp-code" data-i18n="dtab_code">Code (CUDA ↔ Ascend C)</button>
+      <button class="tab" data-tab="insp-instr">instruction.md</button>
+    </div>
+  </div>
+  <div class="drawer__body">
+    <div class="tabpanel is-active" id="insp-overview"></div>
+    <div class="tabpanel" id="insp-latency"></div>
+    <div class="tabpanel" id="insp-code"></div>
+    <div class="tabpanel" id="insp-instr"></div>
+  </div>
+</aside>
+
+<!-- ===================================================================== -->
+<!-- FOOTER · METHODOLOGY & QUICK START                                     -->
+<!-- ===================================================================== -->
+<footer class="footer" id="methodology">
+  <div class="wrap" id="footer-inner"></div>
+</footer>
+
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+
+<script src="./data/core_data.js?v=3"></script>
+<script src="./js/app.bundle.js?v=11"></script>
+</body>
+</html>
